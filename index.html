@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quiz App</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    /* ===== RESET & BASE ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: #f0f4ff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    /* ===== MAIN CARD ===== */
+    .quiz-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    /* ===== HEADER ===== */
+    .quiz-header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .quiz-header h1 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #2d3a8c;
+    }
+
+    .quiz-header p {
+      color: #777;
+      font-size: 0.9rem;
+      margin-top: 0.3rem;
+    }
+
+    /* ===== PROGRESS BAR ===== */
+    .progress-bar-container {
+      background: #e8ecff;
+      border-radius: 50px;
+      height: 10px;
+      margin-bottom: 0.5rem;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      background: #4f6ef7;
+      height: 100%;
+      border-radius: 50px;
+      transition: width 0.4s ease;
+    }
+
+    .progress-text {
+      font-size: 0.8rem;
+      color: #888;
+      text-align: right;
+      margin-bottom: 1.5rem;
+    }
+
+    /* ===== QUESTION ===== */
+    .question-text {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1e2a5e;
+      margin-bottom: 1.2rem;
+      line-height: 1.5;
+    }
+
+    /* ===== OPTIONS ===== */
+    .options-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .option-btn {
+      width: 100%;
+      padding: 0.85rem 1.2rem;
+      border: 2px solid #e0e4f5;
+      border-radius: 10px;
+      background: #f7f8ff;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #333;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+    }
+
+    .option-btn:hover {
+      border-color: #4f6ef7;
+      background: #eef0ff;
+      color: #2d3a8c;
+    }
+
+    /* Correct / Wrong feedback colors */
+    .option-btn.correct {
+      background: #e6f9f0;
+      border-color: #27ae60;
+      color: #1e7e47;
+    }
+
+    .option-btn.wrong {
+      background: #fdecea;
+      border-color: #e74c3c;
+      color: #c0392b;
+    }
+
+    .option-btn:disabled {
+      cursor: not-allowed;
+    }
+
+    /* ===== FEEDBACK MESSAGE ===== */
+    .feedback {
+      text-align: center;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    .feedback.correct {
+      background: #e6f9f0;
+      color: #27ae60;
+      display: block;
+    }
+
+    .feedback.wrong {
+      background: #fdecea;
+      color: #e74c3c;
+      display: block;
+    }
+
+    /* ===== NEXT BUTTON ===== */
+    .next-btn {
+      width: 100%;
+      padding: 0.9rem;
+      background: #4f6ef7;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      display: none;
+    }
+
+    .next-btn:hover {
+      background: #2d3a8c;
+    }
+
+    /* ===== SCORE SCREEN ===== */
+    .score-screen {
+      text-align: center;
+      display: none;
+    }
+
+    .score-emoji {
+      font-size: 4rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .score-screen h2 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #2d3a8c;
+      margin-bottom: 0.5rem;
+    }
+
+    .score-number {
+      font-size: 3rem;
+      font-weight: 800;
+      color: #4f6ef7;
+      margin: 0.5rem 0;
+    }
+
+    .score-screen p {
+      color: #666;
+      margin-bottom: 1.5rem;
+    }
+
+    .score-message {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #555;
+      margin-bottom: 1.5rem;
+    }
+
+    .restart-btn {
+      padding: 0.9rem 2rem;
+      background: #4f6ef7;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .restart-btn:hover {
+      background: #2d3a8c;
+    }
+
+    /* ===== START SCREEN ===== */
+    .start-screen {
+      text-align: center;
+    }
+
+    .start-screen h2 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #2d3a8c;
+      margin-bottom: 0.8rem;
+    }
+
+    .start-screen p {
+      color: #666;
+      margin-bottom: 1.5rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .start-btn {
+      padding: 0.9rem 2.5rem;
+      background: #4f6ef7;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .start-btn:hover {
+      background: #2d3a8c;
+    }
+
+    .rules-list {
+      text-align: left;
+      background: #f0f4ff;
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .rules-list li {
+      font-size: 0.88rem;
+      color: #555;
+      margin-bottom: 0.4rem;
+      padding-left: 0.3rem;
+    }
+
+    /* ===== QUIZ SECTION (hidden by default) ===== */
+    .quiz-section {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="quiz-card">
+
+    <!-- ===== START SCREEN ===== -->
+    <div class="start-screen" id="startScreen">
+      <h2>General Knowledge Quiz</h2>
+      <p>Test your knowledge with 5 simple questions!</p>
+
+      <ul class="rules-list">
+        <li> Total 5 questions</li>
+        <li> Choose the correct answer</li>
+        <li> Green = Correct |  Red = Wrong</li>
+        <li> Score shown at the end</li>
+      </ul>
+
+      <button class="start-btn" onclick="startQuiz()">Start Quiz </button>
+    </div>
+
+    <!-- ===== QUIZ SECTION ===== -->
+    <div class="quiz-section" id="quizSection">
+
+      <div class="quiz-header">
+        <h1> Quiz Time</h1>
+        <p>Choose the correct answer</p>
+      </div>
+
+      <!-- Progress -->
+      <div class="progress-bar-container">
+        <div class="progress-bar-fill" id="progressBar"></div>
+      </div>
+      <p class="progress-text" id="progressText">Question 1 of 5</p>
+
+      <!-- Question -->
+      <p class="question-text" id="questionText"></p>
+
+      <!-- Options -->
+      <ul class="options-list" id="optionsList"></ul>
+
+      <!-- Feedback -->
+      <div class="feedback" id="feedback"></div>
+
+      <!-- Next Button -->
+      <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next Question →</button>
+
+    </div>
+
+    <!-- ===== SCORE SCREEN ===== -->
+    <div class="score-screen" id="scoreScreen">
+      <h2>Quiz Complete!</h2>
+      <p>Your Score</p>
+      <div class="score-number" id="scoreNumber">0/5</div>
+      <p class="score-message" id="scoreMessage"></p>
+      <button class="restart-btn" onclick="restartQuiz()">Try Again </button>
+    </div>
+
+  </div>
+
+  <script>
+    // ===== QUIZ QUESTIONS DATA =====
+    // Simple array of question objects
+    const questions = [
+      {
+        question: "What is the capital city of Pakistan?",
+        options: ["Lahore", "Karachi", "Islamabad", "Peshawar"],
+        correct: 2   // index of correct answer (Islamabad)
+      },
+      {
+        question: "How many days are in a leap year?",
+        options: ["365", "366", "364", "367"],
+        correct: 1   // 366
+      },
+      {
+        question: "Which planet is known as the Red Planet?",
+        options: ["Venus", "Jupiter", "Saturn", "Mars"],
+        correct: 3   // Mars
+      },
+      {
+        question: "What is 15 × 8?",
+        options: ["100", "110", "120", "130"],
+        correct: 2   // 120
+      },
+      {
+        question: "Which language is used to style web pages?",
+        options: ["HTML", "Python", "CSS", "Java"],
+        correct: 2   // CSS
+      }
+    ];
+
+    // ===== VARIABLES =====
+    let currentQuestion = 0;   // which question we are on
+    let score = 0;             // how many correct answers
+    let answered = false;      // has user answered current question?
+
+    // ===== START QUIZ =====
+    function startQuiz() {
+      // Hide start screen, show quiz section
+      document.getElementById("startScreen").style.display = "none";
+      document.getElementById("quizSection").style.display = "block";
+
+      // Load the first question
+      loadQuestion();
+    }
+
+    // ===== LOAD QUESTION =====
+    function loadQuestion() {
+      answered = false;
+
+      // Get current question object
+      let q = questions[currentQuestion];
+
+      // Update progress bar
+      let progress = ((currentQuestion) / questions.length) * 100;
+      document.getElementById("progressBar").style.width = progress + "%";
+      document.getElementById("progressText").textContent =
+        "Question " + (currentQuestion + 1) + " of " + questions.length;
+
+      // Set question text
+      document.getElementById("questionText").textContent = q.question;
+
+      // Clear old options and feedback
+      document.getElementById("optionsList").innerHTML = "";
+      document.getElementById("feedback").className = "feedback";
+      document.getElementById("feedback").textContent = "";
+      document.getElementById("nextBtn").style.display = "none";
+
+      // Create option buttons using a loop
+      for (let i = 0; i < q.options.length; i++) {
+        let li = document.createElement("li");
+
+        let btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = q.options[i];
+        btn.onclick = function () {
+          checkAnswer(i, btn);   // pass index and button to checkAnswer
+        };
+
+        li.appendChild(btn);
+        document.getElementById("optionsList").appendChild(li);
+      }
+    }
+
+    // ===== CHECK ANSWER =====
+    function checkAnswer(selectedIndex, clickedBtn) {
+      // If already answered, do nothing
+      if (answered) return;
+      answered = true;
+
+      let correctIndex = questions[currentQuestion].correct;
+
+      // Disable all buttons
+      let allButtons = document.querySelectorAll(".option-btn");
+      allButtons.forEach(function (btn) {
+        btn.disabled = true;
+      });
+
+      // Check if correct or wrong
+      if (selectedIndex === correctIndex) {
+        score = score + 1;
+        clickedBtn.classList.add("correct");
+
+        // Show correct feedback
+        let feedback = document.getElementById("feedback");
+        feedback.textContent = " Correct! Well done!";
+        feedback.className = "feedback correct";
+
+      } else {
+        clickedBtn.classList.add("wrong");
+
+        // Highlight the correct answer in green
+        allButtons[correctIndex].classList.add("correct");
+
+        // Show wrong feedback
+        let feedback = document.getElementById("feedback");
+        feedback.textContent = " Wrong! The correct answer is highlighted.";
+        feedback.className = "feedback wrong";
+      }
+
+      // Show next button
+      document.getElementById("nextBtn").style.display = "block";
+
+      // If it's the last question, change button text
+      if (currentQuestion === questions.length - 1) {
+        document.getElementById("nextBtn").textContent = "See Result ";
+      }
+    }
+
+    // ===== NEXT QUESTION =====
+    function nextQuestion() {
+      currentQuestion = currentQuestion + 1;
+
+      // If more questions left, load next
+      if (currentQuestion < questions.length) {
+        loadQuestion();
+      } else {
+        // No more questions — show score
+        showScore();
+      }
+    }
+
+    // ===== SHOW SCORE =====
+    function showScore() {
+      // Hide quiz section, show score screen
+      document.getElementById("quizSection").style.display = "none";
+      document.getElementById("scoreScreen").style.display = "block";
+
+      // Update score number
+      document.getElementById("scoreNumber").textContent = score + " / " + questions.length;
+
+      // Show different emoji and message based on score
+      let emoji = "";
+      let message = "";
+
+      if (score === 5) {
+        emoji = "🏆";
+        message = "Perfect Score! You are a genius! 🎉";
+      } else if (score === 4) {
+        emoji = "😊";
+        message = "Great job! Almost perfect!";
+      } else if (score === 3) {
+        emoji = "👍";
+        message = "Good effort! Keep learning!";
+      } else if (score === 2) {
+        emoji = "😐";
+        message = "Not bad, but you can do better!";
+      } else {
+        emoji = "😢";
+        message = "Don't give up! Try again!";
+      }
+
+      document.getElementById("scoreEmoji").textContent = emoji;
+      document.getElementById("scoreMessage").textContent = message;
+    }
+
+    // ===== RESTART QUIZ =====
+    function restartQuiz() {
+      // Reset all variables
+      currentQuestion = 0;
+      score = 0;
+      answered = false;
+
+      // Hide score screen, show start screen
+      document.getElementById("scoreScreen").style.display = "none";
+      document.getElementById("startScreen").style.display = "block";
+      document.getElementById("quizSection").style.display = "none";
+    }
+
+  </script>
+
+</body>
+</html>
